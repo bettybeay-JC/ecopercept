@@ -1,0 +1,25 @@
+﻿# Ambiente virtuale Python
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*.class
+
+# PyBullet build artifacts
+*.egg-info/
+build/
+dist/
+
+# Risultati locali (li rigeneriamo con gli script)
+results/*.csv
+
+# File di sistema
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
