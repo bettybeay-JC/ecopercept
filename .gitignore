@@ -27,3 +27,6 @@ Thumbs.db
 # Modelli e dataset binari (rigenerabili con gli script)
 results/*.pt
 results/*.npz
+
+# ONNX models (rigenerabili)
+results/*.onnx

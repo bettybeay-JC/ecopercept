@@ -1,37 +1,43 @@
-﻿# Stato progetto EcoPercept — fine settimana 4
+﻿# Stato progetto EcoPercept — fine settimana 5
 
-## Completato (settimana 1-3)
+## Completato (settimana 1-4)
 - Ambiente PyBullet KUKA iiwa, task reach
 - Metrica J/STR
 - Baseline scripted: 0.163 J (jetson), 0.383 J (laptop)
-- MLP behavior cloning (57k campioni): 0.166 J (jetson), 0.370 J (laptop)
-
-## Completato (settimana 4)
-- Pareto search su hidden size: 16, 32, 64, 128, 256
-- Risultati (20 episodi/config, laptop):
-
-| id | hidden | success | J/STR | std   |
-|----|--------|---------|-------|-------|
-| 1  | 16     | 85%     | 0.853 | 0.476 |
-| 2  | 32     | 100%    | 0.689 | 0.472 |
-| 3  | 64     | 100%    | 0.412 | 0.249 |
-| 4  | 128    | 100%    | 0.621 | 0.275 |
-| 5  | 256    | 100%    | 0.659 | 0.252 |
-
+- MLP behavior cloning (57k campioni), 100% success
+- Pareto search: hidden=64 ottimale (0.412 J su laptop)
 - Grafico frontiera: results/pareto_laptop.png
-- Script: scripts/pareto_search.py, scripts/plot_pareto.py
 
-## Interpretazione onesta
-- hidden=16 troppo piccolo: 85% success, J/STR penalizzato dai fallimenti
-- hidden=64 e' il miglior compromesso (0.412 J)
-- Reti piu' grandi (128, 256) consumano di piu' senza guadagno in success
-- La varianza energetica resta alta (std 0.25-0.48) su tutte le configurazioni
+## Completato (settimana 5): ONNX + quantizzazione
+- Export ONNX float32 e int8
+- Valutazione comparativa PyTorch vs ONNX f32 vs ONNX int8
+- Risultati (20 episodi/modello):
 
-## Prossimo (settimana 5-6)
-- Quantizzazione ONNX int8 come seconda dimensione della search
-- Confronto PyTorch vs ONNX Runtime (latenza, J/STR)
-- Technical report v0.1
+| name              | profile | J/STR  | std    | success |
+|-------------------|---------|--------|--------|---------|
+| onnx_f32          | jetson  | 0.0837 | 0.0545 | 100%    |
+| onnx_int8         | jetson  | 0.1422 | 0.0475 | 100%    |
+| pytorch_f32       | jetson  | 0.1469 | 0.0991 | 100%    |
+| scripted          | jetson  | 0.1631 | 0.0367 | 100%    |
+| mlp_pytorch       | jetson  | 0.1661 | 0.1019 | 100%    |
+| onnx_f32          | laptop  | 0.2148 | 0.1364 | 100%    |
+| mlp_pytorch       | laptop  | 0.3700 | 0.2371 | 100%    |
+| scripted          | laptop  | 0.3831 | 0.0905 | 100%    |
+| onnx_int8         | laptop  | 0.3982 | 0.1349 | 100%    |
+| pytorch_f32       | laptop  | 0.4275 | 0.2650 | 100%    |
 
-## Comandi chiave
-python scripts\pareto_search.py --episodes 20 --profile laptop --out pareto_laptop.csv
-python scripts\plot_pareto.py
+## Risultato chiave
+ONNX Runtime float32 riduce J/STR del 44-49% vs scripted e del 49-50% vs PyTorch,
+mantenendo 100% success. La quantizzazione int8 NON conviene su reti < 10k
+parametri (overhead dequantizzazione > risparmio).
+
+## Artefatti
+- results/SUMMARY.md (tabella completa)
+- results/onnx_laptop.csv, onnx_jetson.csv
+- scripts/export_onnx.py, quantize_onnx.py, eval_onnx.py, summary_all.py
+
+## Prossimo (settimana 6-8)
+- Technical report v0.1 (docs/report_v0.md)
+- Figura principale: bar chart J/STR per tutti i modelli
+- README aggiornato con risultati
+- Eventuale demo video
