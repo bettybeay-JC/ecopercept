@@ -1,6 +1,8 @@
-# Confronto profili di potenza
+# Confronto completo (scripted vs MLP, laptop vs jetson)
 
-| profile | episodes | success | J/STR mean | std | min | max | dur (s) |
+| file | episodes | success | J/STR mean | std | min | max | dur (s) |
 |---|---|---|---|---|---|---|---|
-| laptop | 3 | 100% | 0.636 | 0.091 | 0.531 | 0.753 | 0.032 |
-| jetson | 20 | 100% | 0.163 | 0.037 | 0.058 | 0.207 | 0.020 |
+| baseline_jetson.csv | 20 | 100% | 0.1631 | 0.0367 | 0.0580 | 0.2070 | 0.0204 |
+| baseline_laptop.csv | 20 | 100% | 0.3831 | 0.0905 | 0.1080 | 0.5120 | 0.0192 |
+| mlp_jetson.csv | 20 | 100% | 0.1661 | 0.1019 | 0.0435 | 0.3181 | 0.0208 |
+| mlp_laptop.csv | 20 | 100% | 0.3700 | 0.2371 | 0.1013 | 0.7741 | 0.0185 |

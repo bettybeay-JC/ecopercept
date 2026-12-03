@@ -23,3 +23,7 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Modelli e dataset binari (rigenerabili con gli script)
+results/*.pt
+results/*.npz
