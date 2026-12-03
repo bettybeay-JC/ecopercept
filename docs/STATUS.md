@@ -41,3 +41,30 @@ parametri (overhead dequantizzazione > risparmio).
 - Figura principale: bar chart J/STR per tutti i modelli
 - README aggiornato con risultati
 - Eventuale demo video
+
+## Settimana 7-8: Pick-and-place + Vision
+
+### Pick-and-place (fallimento onesto)
+- Dataset: 90.585 campioni (stato 9-dim)
+- MLP feedforward: 5% success, J/STR 1.70 J
+- LSTM (seq 10): 0% success, energia 3.4-13.9 J/ep
+- Causa: policy esperta discontinua (grasp -> place), behavior cloning ingenuo fallisce
+
+### Vision (CNN)
+- Dataset: 5.000 immagini 64x64 + azioni
+- CNN (3 conv + 2 FC): val MSE 2.4e-4
+- Success rate: 60%, J/STR 20.36 J
+- Costo: forward convoluzionale ~100x piu' caro della MLP su stato
+
+### Risultati complessivi (5 modelli, laptop)
+| Modello | Task | Success | J/STR |
+|---------|------|---------|-------|
+| onnx_f32 | reach | 100% | 0.215 |
+| mlp_pytorch | reach | 100% | 0.370 |
+| cnn | reach vision | 60% | 20.36 |
+| mlp_pp | pick-place | 5% | 1.70 |
+| lstm_pp | pick-place | 0% | n/a |
+
+### Prossimo
+- Video demo con GUI
+- Hardware reale (sim-to-real): misuratore USB + Jetson/Raspberry

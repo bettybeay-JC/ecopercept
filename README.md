@@ -104,15 +104,29 @@ Total runtime on a laptop i7-1165G7: approximately 15 minutes.
 See [docs/report_v0.md](docs/report_v0.md) for the full write-up:
 abstract, method, results, discussion, limitations, reproducibility.
 
+
 ## Status
 
-- [x] Week 1–2: environment, J/STR metric, scripted baseline
+- [x] Week 1-2: environment, J/STR metric, scripted baseline
 - [x] Week 3: behavior cloning MLP, clean comparison
 - [x] Week 4: Pareto search over hidden size
 - [x] Week 5: ONNX export, int8 quantization, runtime comparison
 - [x] Week 6: technical report v0.1
-- [ ] Week 7–8: real hardware validation (Jetson + USB power meter)
-- [ ] Week 9–12: pick-and-place, vision-based policies, sim-to-real
+- [x] Week 7: pick-and-place (negative result: MLP 5%, LSTM 0%)
+- [x] Week 8: CNN vision policy (60% success, 20.4 J/STR)
+- [ ] Week 9-10: video demo, final report
+- [ ] Week 11-12: real hardware validation (Jetson + USB power meter)
+
+## Results summary
+
+| Model | Task | Success | J/STR (J) |
+|---|---|---|---|
+| **onnx_f32** | reach | **100%** | **0.215** |
+| mlp_pytorch | reach | 100% | 0.370 |
+| scripted | reach | 100% | 0.383 |
+| cnn | reach (vision) | 60% | 20.36 |
+| mlp_pp | pick-place | 5% | 1.70 |
+| lstm_pp | pick-place | 0% | n/a |
 
 ## License
 

@@ -163,3 +163,65 @@ Total runtime on a laptop i7-1165G7: approximately 15 minutes.
 - ONNX Runtime documentation, Microsoft (2026).
 - Jacob, B. et al. Quantization and Training of Neural Networks for Efficient
   Integer-Arithmetic-Only Inference. CVPR 2018.
+
+## 4b. Pick-and-place: a negative result
+
+We extended the framework to a two-phase pick-and-place task (grasp a cube,
+move it to a target zone). The scripted expert uses a discontinuous policy:
+it switches from grasp to place when the end-effector is within 8 cm of the
+cube. We trained two behavior-cloning models on 90,585 state-action pairs:
+
+| Model      | val MSE | Success rate | J/STR (J) | Energy/ep (J) |
+|------------|---------|--------------|-----------|---------------|
+| MLP (ff)   | 0.0499  | 5%           | 1.70      | ~1.5          |
+| LSTM (seq 10) | 0.0460 | 0%          | n/a       | 3.4-13.9      |
+
+**Both fail.** The MLP completes 1/20 episodes; the LSTM completes 0/20 and
+consumes 2-9x more energy per episode. The low validation MSE (0.046-0.050,
+vs 0.0001 on the continuous reaching task) is misleading: the models learn
+the average action but not the phase transition.
+
+**Why.** Behavior cloning assumes the expert policy is a smooth function of
+the state. The pick-and-place expert is not: it has a discrete switch. A
+feedforward MLP cannot represent the switch; an LSTM can in principle, but
+with only 90k samples and no phase labels, it learns a blurred version that
+never commits to either phase.
+
+**What would help (future work).** (i) DAgger: let the model act, have the
+expert correct, aggregate. (ii) Reinforcement learning with a shaped reward.
+(iii) Explicit phase labels or a hybrid controller (scripted grasp + learned
+place). (iv) Simpler task: single-phase grasp or single-phase place.
+
+We report this negative result because it delimits the applicability of the
+J/STR framework: energy-aware behavior cloning works on continuous tasks but
+not on discontinuous ones, regardless of runtime optimization.
+
+
+## 4c. Vision-based policy (CNN)
+
+We also trained a CNN policy that receives only a 64x64 RGB image from a
+fixed virtual camera (no ground-truth state). Architecture: 3 conv layers
+(3->16->32->64, stride 2) + 2 FC layers (4096->128->7). Training: 5,000
+image-action pairs from the scripted expert, 20 epochs, val MSE 2.4e-4.
+
+| Model | Input | Success | J/STR (J) | Energy/ep (J) |
+|-------|-------|---------|-----------|---------------|
+| MLP   | state (6-d) | 100% | 0.37 | ~0.4 |
+| CNN   | image 64x64 | 60%  | 20.36 | 6-67 |
+
+**Findings.** The CNN learns to reach but at a much higher energy cost:
+a convolutional forward pass on 64x64x3 is ~100x more expensive than a
+6-d MLP forward pass. When the CNN fails to converge (40% of episodes),
+it consumes up to 67 J per episode, dominating the mean J/STR.
+
+**Trade-off.** Ground-truth state is cheap and accurate; vision is expensive
+and lossy at 64x64. For edge deployment, the choice depends on whether the
+state is available. When it is (e.g., joint encoders + known target), the
+MLP + ONNX pipeline is 55x more energy-efficient than the CNN. When it is
+not (e.g., unstructured environments), vision is necessary but costly.
+
+**What would help (future work).** (i) Higher resolution (128x128 or 224x224)
+with a pretrained backbone (ResNet-18). (ii) Depth camera or RGB-D. (iii)
+Early-exit or adaptive computation to reduce cost on easy episodes. (iv)
+Quantization-aware training for the CNN (int8 may help here, unlike the MLP).
+
