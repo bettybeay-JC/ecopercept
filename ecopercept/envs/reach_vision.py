@@ -4,7 +4,7 @@ import pybullet_data
 
 
 class ReachVisionEnv:
-    '''Reach task con rendering di un'immagine 64x64 dalla camera virtuale.'''
+    '''Reach task con rendering di un'immagine (dimensione configurabile).'''
 
     def __init__(self, gui=False, max_steps=300, img_size=64):
         self.gui = gui
@@ -18,7 +18,6 @@ class ReachVisionEnv:
         self.img_size = img_size
         self.target = None
 
-        # parametri camera (fissa, guarda la scena)
         self.view_matrix = p.computeViewMatrixFromYawPitchRoll(
             cameraTargetPosition=[0.5, 0, 0.5],
             distance=1.5, yaw=45, pitch=-30, roll=0, upAxisIndex=2)
@@ -37,7 +36,6 @@ class ReachVisionEnv:
             np.random.uniform(-0.3, 0.3),
             np.random.uniform(0.4, 0.8),
         ])
-        # sfera rossa come target visivo
         if hasattr(self, 'target_id') and self.target_id is not None:
             p.removeBody(self.target_id)
         vis = p.createVisualShape(p.GEOM_SPHERE, radius=0.04, rgbaColor=[1, 0, 0, 1])
@@ -52,7 +50,7 @@ class ReachVisionEnv:
             viewMatrix=self.view_matrix,
             projectionMatrix=self.proj_matrix,
             renderer=p.ER_TINY_RENDERER)
-        img = np.array(rgb, dtype=np.uint8).reshape(h, w, 4)[:, :, :3]  # RGB
+        img = np.array(rgb, dtype=np.uint8).reshape(h, w, 4)[:, :, :3]
         return img
 
     def _obs(self):

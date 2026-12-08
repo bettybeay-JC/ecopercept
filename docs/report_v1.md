@@ -227,3 +227,62 @@ A physical constraint cannot compensate for a policy that does not know
 Section 4b: behavior cloning on discontinuous tasks requires either phase
 labels, DAgger, or reinforcement learning.
 
+
+## 10. Addendum: DAgger on pick-and-place
+
+We also tested DAgger (Dataset Aggregation) on the pick-and-place task, to
+see if iterative expert correction could rescue behavior cloning. Setup:
+initial expert dataset of 14,140 samples, then 3 DAgger iterations, each
+adding 20 episodes of policy rollouts with expert corrections (dataset grew
+to 40,696 samples). Evaluation: 20 episodes per iteration.
+
+| Iteration | Dataset size | Success rate | J/STR (J) |
+|-----------|--------------|--------------|-----------|
+| Initial   | 14,140       | -            | -         |
+| DAgger 1  | 22,692       | 0%           | n/a       |
+| DAgger 2  | 31,694       | 0%           | n/a       |
+| DAgger 3  | 40,696       | 0%           | n/a       |
+
+**Result:** DAgger did not rescue the task; success rate went from 5% (plain
+behavior cloning) to 0%. The reason is that DAgger assumes a *correctable*
+expert. Our scripted expert is a deterministic function with a discrete
+grasp/place switch; it cannot adapt to the states visited by the policy.
+When the policy is in a "between-phases" state, the expert issues a binary
+grasp-or-place command that is meaningless in context, and the policy learns
+a blurred average.
+
+**Interpretation:** DAgger is not a drop-in fix for behavior cloning on
+discontinuous tasks when the expert is a scripted controller. It requires
+either a human expert (who can reason about novel states) or a scripted
+expert with phase awareness. This reinforces the conclusion in Section 4b:
+discontinuous tasks need different learning paradigms (RL, hybrid control,
+or task simplification), not just more data or better imitation.
+
+
+## 11. Addendum: higher-resolution vision (128x128)
+
+We tested a higher-resolution CNN (128x128 input, 4 conv layers, 3,000
+training samples vs 5,000 at 64x64). Validation MSE: 7e-5 (vs 2.4e-4 at
+64x64), a 3.4x improvement in action prediction.
+
+| Model | Input | Samples | Success | J/STR (J) |
+|-------|-------|---------|---------|-----------|
+| CNN   | 64x64 | 5,000   | 60%     | 20.36     |
+| CNN   | 128x128 | 3,000 | 55%     | 15.99     |
+
+**Result:** higher resolution did not improve success rate (55% vs 60%).
+The better validation MSE reflects more precise action prediction on the
+training distribution, but the policy still fails to converge on 45% of
+episodes. With only 3,000 samples, the larger network (4x more parameters)
+is under-trained relative to its capacity.
+
+**Interpretation:** for vision-based policies on small datasets, data
+quantity matters more than resolution. A 64x64 CNN with 5,000 samples
+outperforms a 128x128 CNN with 3,000 samples. This is consistent with
+the broader literature on data efficiency in imitation learning.
+
+**What would help:** (i) more data (10k+ samples), (ii) data augmentation
+(random crops, color jitter), (iii) a pretrained backbone (ResNet-18) to
+reduce sample complexity, (iv) early-exit or adaptive computation to
+reduce energy on easy episodes.
+
