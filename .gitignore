@@ -33,3 +33,6 @@ results/*.onnx
 
 # ONNX external data files
 results/*.onnx.data
+
+# Frame temporanei per video
+results/_frames/

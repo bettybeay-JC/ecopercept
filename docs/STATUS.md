@@ -68,3 +68,8 @@ parametri (overhead dequantizzazione > risparmio).
 ### Prossimo
 - Video demo con GUI
 - Hardware reale (sim-to-real): misuratore USB + Jetson/Raspberry
+
+## Video demo (completato)
+- results/demo_v1.mp4 (121 KB, 30 fps, 3 sequenze: scripted -> MLP -> scripted)
+- Generato con PyBullet getCameraImage + ffmpeg (soluzione nativa, no OBS)
+- Script: scripts/demo_video.py
