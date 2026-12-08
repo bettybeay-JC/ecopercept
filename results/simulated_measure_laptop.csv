@@ -1,0 +1,3 @@
+label,success,dist,duration_s,energy_j,j_per_success,samples
+scripted,1,0.02,0.019,0.3686,0.3686,60
+mlp_pytorch,1,0.0199,0.01,0.1992,0.1992,16
