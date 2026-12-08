@@ -207,3 +207,23 @@ Total runtime on a laptop i7-1165G7: approximately 20 minutes.
 - ONNX Runtime documentation, Microsoft (2026).
 - Jacob, B. et al. Quantization and Training of Neural Networks for Efficient
   Integer-Arithmetic-Only Inference. CVPR 2018.
+
+## 9. Addendum: pick-and-place with physical gripper
+
+We also tested a variant of pick-and-place with a physical gripper (a fixed
+constraint activated when the end-effector is within 6 cm of the cube).
+Dataset: 35,449 samples (vs 90,585 without gripper). Validation MSE: 0.0254
+(vs 0.0499 without gripper). The lower MSE reflects the more deterministic
+dynamics: with a physical grasp, the cube follows the end-effector, making
+the expert policy smoother.
+
+**Result:** success rate 5% (1/20), identical to the no-gripper variant.
+J/STR: 0.50 J (vs 1.70 J), but this is an artifact of a single success.
+
+**Interpretation:** the physical gripper does not fix the fundamental issue.
+The MLP learns the average action but not the grasp/place phase transition.
+A physical constraint cannot compensate for a policy that does not know
+*when* to grasp and *when* to release. This reinforces the conclusion in
+Section 4b: behavior cloning on discontinuous tasks requires either phase
+labels, DAgger, or reinforcement learning.
+

@@ -14,7 +14,6 @@ build/
 dist/
 
 # Risultati locali (li rigeneriamo con gli script)
-results/*.csv
 
 # File di sistema
 .DS_Store
@@ -36,3 +35,4 @@ results/*.onnx.data
 
 # Frame temporanei per video
 results/_frames/
+
