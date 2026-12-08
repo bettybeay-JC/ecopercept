@@ -1,5 +1,9 @@
 ﻿# EcoPercept 🦋
 
+![EcoPercept demo](results/demo.gif)
+
+*Scripted IK → MLP behavior cloning → Scripted IK. 30 fps, 3 episodes.*
+
 **Energy-aware perception & control for embodied AI — from simulation to constrained hardware.**
 
 ## TL;DR
@@ -131,3 +135,4 @@ abstract, method, results, discussion, limitations, reproducibility.
 ## License
 
 MIT
+
